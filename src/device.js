@@ -45,7 +45,7 @@ export async function write(system, user, ctx, { schema, example, tokens = 1800,
       // The library continues a broken download, but does not notice a silent one. This does, and starts it again from where it was.
       for (let quiet = 0, best = 0; ;) {
         const stop = new AbortController(), end = () => stop.abort(ctx.signal.reason); let seen = Date.now(), loading = true; ctx.signal.addEventListener('abort', end);
-        const watch = setInterval(() => { if (loading && Date.now() - seen > 20000) stop.abort(); }, 2000);
+        const watch = setInterval(() => { if (loading && Date.now() - seen > 12000) stop.abort(); }, 1000);
         try {
           await w.loadModelFromHF(writerFor(lang, small()), { n_ctx: 4096, n_gpu_layers: 0, signal: stop.signal, progressCallback: ({ loaded, total }) => { if (loaded > best) { best = loaded; quiet = 0; } seen = Date.now(); loading = loaded < total; ctx.say(loading ? pct(loaded / total) : 'Starting the writing AI'); } });
           break;
