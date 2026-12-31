@@ -61,3 +61,11 @@ for (const mood of moods) test('music: ' + mood, async () => {
   assert.equal(l.length, 12 * RATE); assert.equal(r.length, l.length); assert.ok(peak <= .9 && peak > .3); assert.ok(Math.sqrt(sum / l.length) > .02);
 });
 test('logo names cannot inject markup', () => { for (const s of ['petals', 'blocks', 'rings', 'letter']) assert.ok(!logoSvg('<script>', '"&', s, 3).includes('<script>')); });
+test('a large download survives silence and dropped connections', async () => {
+  const { steadyFetch } = await import('../src/gen/files.js'), data = Uint8Array.from({ length: 1.5e6 }, (_, i) => i * 7 % 251), asked = [];
+  const get = async (u, o) => { const from = Number(/bytes=(\d+)/.exec(o.headers.get('Range') || '')?.[1] || 0), n = asked.push(from); let sent = from;
+    if (n === 3) return new Promise((_, no) => o.signal.addEventListener('abort', () => no(new Error('aborted')))); // never answers
+    return new Response(new ReadableStream({ pull(c) { if (sent >= data.length) return c.close(); if (sent - from >= 5e5 && n < 5) return n === 2 ? c.error(new Error('dropped')) : new Promise(() => {}); c.enqueue(data.slice(sent, sent += 1e5)); } }), { status: from ? 206 : 200, headers: { 'content-length': String(data.length - from) } }); };
+  const r = await steadyFetch('x', {}, { quiet: 60, get }); assert.deepEqual(new Uint8Array(await r.arrayBuffer()), data); assert.ok(asked.length > 2 && asked[1] > 0, asked.join());
+  await assert.rejects(steadyFetch('x', {}, { quiet: 5, tries: 2, get: () => new Promise(() => {}) }), /quiet/);
+});

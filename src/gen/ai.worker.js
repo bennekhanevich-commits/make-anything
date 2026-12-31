@@ -1,5 +1,8 @@
 // Small jobs for the device AI: translating, measuring depth and playing music. One job per worker.
 import { pipeline, AutoTokenizer, MusicgenForConditionalGeneration, RawImage } from '@huggingface/transformers';
+import { steadyFetch } from './files.js';
+// Large model files survive a quiet connection. Everything on this site itself loads as usual.
+const usual = self.fetch.bind(self); self.fetch = (u, o) => /^https:\/\/huggingface\.co\//.test(u?.url || u) && !o?.method ? steadyFetch(u, o) : usual(u, o);
 const say = (m, t) => self.postMessage(m, t), sizes = {};
 const progress_callback = p => { if (p.status !== 'progress' || !(p.total > 2e6)) return; sizes[p.file] = [p.loaded, p.total]; const v = Object.values(sizes); say({ load: v.reduce((a, x) => a + x[0], 0) / v.reduce((a, x) => a + x[1], 0) }); };
 const jobs = {

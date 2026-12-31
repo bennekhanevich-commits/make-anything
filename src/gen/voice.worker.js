@@ -1,9 +1,10 @@
 // Speaks text on this device. Three engines: Kokoro for English, BlueTTS for Hebrew, Supertonic 3 for 31 languages.
 import * as ort from 'onnxruntime-web/webgpu';
 import wasm from '../../node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.jsep.wasm?url';
-import { modelFile } from './files.js';
+import { modelFile, steadyFetch } from './files.js';
 import * as H from './hebrew.js';
 import meta from './hebrew.json';
+const usual = self.fetch.bind(self); self.fetch = (u, o) => /^https:\/\/huggingface\.co\//.test(u?.url || u) && !o?.method ? steadyFetch(u, o) : usual(u, o); // large files survive a quiet connection
 const say = (m, t) => self.postMessage(m, t), sizes = {}, load = (f, got, total) => { sizes[f] = [got, total]; const v = Object.values(sizes); say({ load: v.reduce((a, x) => a + x[0], 0) / Math.max(1, v.reduce((a, x) => a + x[1], 0)) }); };
 const progress_callback = p => { if (p.status === 'progress' && p.total > 1e6) load(p.file, p.loaded, p.total); };
 const engines = {

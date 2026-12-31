@@ -42,7 +42,15 @@ export async function write(system, user, ctx, { schema, example, tokens = 1800,
   const w = new Wllama({ default: wasm }, { logger: LoggerWithoutDebug }), stop = new Promise((_, no) => ctx.signal.addEventListener('abort', () => no(ctx.signal.reason), { once: true })); stop.catch(() => {});
   try {
     return await Promise.race([stop, (async () => {
-      await w.loadModelFromHF(writerFor(lang, small()), { n_ctx: 4096, n_gpu_layers: 0, progressCallback: ({ loaded, total }) => ctx.say(loaded < total ? pct(loaded / total) : 'Starting the writing AI') });
+      // The library continues a broken download, but does not notice a silent one. This does, and starts it again from where it was.
+      for (let quiet = 0, best = 0; ;) {
+        const stop = new AbortController(), end = () => stop.abort(ctx.signal.reason); let seen = Date.now(), loading = true; ctx.signal.addEventListener('abort', end);
+        const watch = setInterval(() => { if (loading && Date.now() - seen > 20000) stop.abort(); }, 2000);
+        try {
+          await w.loadModelFromHF(writerFor(lang, small()), { n_ctx: 4096, n_gpu_layers: 0, signal: stop.signal, progressCallback: ({ loaded, total }) => { if (loaded > best) { best = loaded; quiet = 0; } seen = Date.now(); loading = loaded < total; ctx.say(loading ? pct(loaded / total) : 'Starting the writing AI'); } });
+          break;
+        } catch (e) { if (ctx.signal.aborted || !stop.signal.aborted || ++quiet > 5) throw e; } finally { clearInterval(watch); ctx.signal.removeEventListener('abort', end); }
+      }
       ctx.say(doing); let text = '', end;
       const s = await w.createChatCompletion({ messages: [{ role: 'system', content: schema ? `${system} Inside the texts, never use the " sign.` : system }, ...(example ? [{ role: 'user', content: example[0] }, { role: 'assistant', content: JSON.stringify(example[1]) }] : []), { role: 'user', content: lang ? `${user}\n\nWrite the whole answer in ${named(lang)}.` : user }], chat_template_kwargs: { enable_thinking: false }, max_tokens: tokens, temperature: .3, min_p: .1, repeat_penalty: 1.05, stream: true, ...(schema ? { response_format: { type: 'json_schema', json_schema: { name: 'answer', schema, strict: true } } } : {}) });
       for await (const c of s) { const x = c.choices?.[0]; text += x?.delta?.content || ''; end = x?.finish_reason || end; if (text) ctx.say(tr('{doing}: {n} words', { doing: tr(doing), n: text.split(/\s+/).length })); }
