@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kiln: make anything, keep everything</title>
+<meta name="description" content="Make pictures, videos, 3D models, slides, music and more. Every download is free.">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161a1d" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="manifest" href="./manifest.webmanifest">
+</head>
+<body>
+<header class="top"><a class="brand" href="#make"><img src="./icon.svg" alt="" width="28" height="28">Kiln</a>
+<nav aria-label="Main"><a href="#make"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Make</a><a href="#things"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>My things <b id="count" hidden></b></a><a href="#settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4"/></svg>Settings</a></nav></header>
+<main>
+<section id="make" class="make">
+  <div class="tools" id="tools" role="group" aria-label="What to make"></div>
+  <form id="form" class="composer" novalidate></form>
+  <div id="stage" class="stage" aria-live="polite" tabindex="-1"></div>
+</section>
+<section id="things" class="page" hidden><div class="head"><h1>My things</h1><button id="zip" class="quiet">Download everything (ZIP)</button></div><p class="sub">Saved in this browser only. Download what you want to keep.</p><div id="grid" class="grid"></div></section>
+<section id="settings" class="page narrow" hidden>
+  <h1>Settings</h1>
+  <h2>Online AI</h2>
+  <p>AI writing, AI stories and most AI pictures run on Puter. One free sign-in gives you a free allowance that fills up again every month.</p>
+  <div class="row acct"><button id="onlineBtn" class="quiet" type="button">Sign in for free</button><p id="onlineMsg" class="hint" role="status"></p></div>
+  <h2>More daily tries</h2>
+  <p>The AI sculptor, AI moving clips, AI band and pictures without an account run on Hugging Face, which gives everyone a small free allowance each day. A free account there gets a bigger one.</p>
+  <ol><li>Create a free account at <a href="https://huggingface.co/join" target="_blank" rel="noopener">huggingface.co</a>.</li><li>Make a token of type <b>Read</b> on its <a href="https://huggingface.co/settings/tokens" target="_blank" rel="noopener">tokens page</a>.</li><li>Paste it here.</li></ol>
+  <form id="tokenForm"><label for="token">Hugging Face token</label><div class="row"><input id="token" type="password" autocomplete="off" placeholder="hf_…"><button class="quiet">Save</button></div><p id="tokenMsg" class="hint" role="status"></p></form>
+  <p class="hint">The token stays in this browser and is sent only to those AI engines. Do not save it on a shared computer.</p>
+  <h2>Where your ideas go</h2>
+  <p>What you type for an AI is sent to Puter or Hugging Face, so leave out private details. Photos you add, your own text, voice, music, logos and shapes stay on your device.</p>
+  <h2>Using what you make</h2>
+  <p>Kiln never charges, adds a watermark or asks you to sign up. If you plan to sell something, check the terms of the AI engine that made it. The AI band's music is for non-commercial use only.</p>
+</section>
+</main>
+<div id="toast" role="status"></div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+import { rng, isRtl } from '../util.js';
+const COL = [['#17262b','#1d9a7c','#8fd3b6'],['#1b2559','#2f55e6','#ffb84d'],['#3a1a12','#f0562b','#ffc46b'],['#2b1438','#a2358f','#f7a3c0'],['#14301f','#3c9150','#d4e157'],['#111111','#e5383b','#f5f3f4']];
+const e = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+/** A vector logo: a generated mark plus the name. */
+export function logoSvg(name, tag, shape, seed) {
+  const r = rng(seed), [ink, a, b] = COL[Math.floor(r() * COL.length)], n = 3 + Math.floor(r() * 5), first = [...name.trim()][0]?.toUpperCase() || 'K';
+  let m = '';
+  if (shape === 'petals') { const k = n + 2, w = 34 + r() * 22; for (let i = 0; i < k; i++) m += `<ellipse cx="150" cy="${85 - r() * 0}" rx="${w / 1.6}" ry="70" fill="${i % 2 ? a : b}" fill-opacity=".9" transform="rotate(${i * 360 / k} 150 150)"/>`; m += `<circle cx="150" cy="150" r="24" fill="${ink}"/>`; }
+  else if (shape === 'blocks') { const g = []; for (let y = 0; y < 4; y++) for (let x = 0; x < 2; x++) if (r() < .72) { const c = r() < .55 ? a : r() < .6 ? b : ink; g.push([x, y, c], [3 - x, y, c]); } if (!g.length) g.push([1, 1, a], [2, 1, a], [1, 2, b], [2, 2, b]); m = g.map(([x, y, c]) => `<rect x="${30 + x * 60}" y="${30 + y * 60}" width="60.5" height="60.5" fill="${c}"/>`).join(''); }
+  else if (shape === 'rings') { for (let i = 0; i < 4; i++) { const R = 118 - i * 29, L = 2 * Math.PI * R, f = .45 + r() * .4; m += `<circle cx="150" cy="150" r="${R}" fill="none" stroke="${[a, b, ink, a][i]}" stroke-width="20" stroke-linecap="round" stroke-dasharray="${L * f} ${L}" transform="rotate(${r() * 360} 150 150)"/>`; } }
+  else { const round = [130, 36, 80][Math.floor(r() * 3)]; m = `<rect x="20" y="20" width="260" height="260" rx="${round}" fill="${a}"/><circle cx="${230 - r() * 20}" cy="70" r="26" fill="${b}"/><text x="150" y="206" text-anchor="middle" font-family="'Bricolage Grotesque Variable','Segoe UI',Arial,sans-serif" font-weight="800" font-size="160" fill="#fff">${e(first)}</text>`; }
+  const size = Math.min(110, 1040 / Math.max(4, [...name].length) * 1.35), rtl = isRtl(name), x = rtl ? 1080 : 0;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420"><rect width="1200" height="420" fill="#fff"/><g transform="translate(${rtl ? 840 : 60} 60)">${m}</g><g transform="translate(${rtl ? -280 : 400} 0)" font-family="'Bricolage Grotesque Variable','Segoe UI',Arial,sans-serif" fill="${ink}" ${rtl ? 'direction="rtl"' : ''}><text x="${x}" y="${tag ? 215 : 210 + size * .33}" font-weight="800" font-size="${Math.min(size, 740 / Math.max(3, [...name].length) * 1.75)}">${e(name)}</text>${tag ? `<text x="${x}" y="285" font-weight="500" font-size="${Math.min(42, 740 / [...tag].length * 1.9)}">${e(tag)}</text>` : ''}</g></svg>`;
+}
