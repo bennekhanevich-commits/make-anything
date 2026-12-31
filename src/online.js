@@ -1,5 +1,5 @@
 // AI text and pictures through Puter. Each person signs in once and uses their own free monthly allowance,
-// so Kiln needs no server, no key and no payment.
+// so the app needs no server, no key and no payment.
 import { parseJson, needsTranslation } from './util.js';
 import { Friendly, checkPrompt } from './net.js';
 export const TEXT_MODEL = 'claude-haiku-5-5', IMAGE_MODELS = ['black-forest-labs/flux-2-klein-4b', 'black-forest-labs/flux-schnell'];

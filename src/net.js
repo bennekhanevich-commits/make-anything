@@ -5,7 +5,7 @@ export const getToken = () => localStorage.getItem(TOKEN) || '';
 export const setToken = t => t ? localStorage.setItem(TOKEN, t) : localStorage.removeItem(TOKEN);
 
 export class Friendly extends Error { constructor(msg, alt) { super(msg); this.name = "Friendly"; this.alt = alt; } }
-export function checkPrompt(s) { if (isBlocked(s)) throw new Friendly('Kiln does not make sexual or nude content. Try a different idea.'); }
+export function checkPrompt(s) { if (isBlocked(s)) throw new Friendly('Make Anything does not make sexual or nude content. Try a different idea.'); }
 
 /** Run a public Hugging Face engine. These have a small free allowance per day. */
 export async function hfRun(space, api, data, ctx, alt) {

@@ -95,7 +95,7 @@ export const TOOLS = [
     } },
   { id: 'slides', name: 'Slides', title: 'Make a presentation', button: 'Make slides', online: isAi, icon: 'M3 4h18v12H3zM12 16v4M8 20h8M7 12V9M11 12V7M15 12v-2',
     fields: [
-      { id: 'engine', type: 'pick', label: 'Words by', options: [['ai', 'AI'], ['own', 'Me']], hint: { ai: ONLINE, own: 'Unlimited, no account. Kiln lays out the text you paste.' } },
+      { id: 'engine', type: 'pick', label: 'Words by', options: [['ai', 'AI'], ['own', 'Me']], hint: { ai: ONLINE, own: 'Unlimited, no account. The app lays out the text you paste.' } },
       { id: 'prompt', type: 'area', label: 'What is it about?', ph: 'Why bees matter, for a 6th grade class', if: isAi },
       { id: 'own', type: 'area', rows: 9, max: 20000, label: 'Your text', ph: 'Name of the talk\n\nFirst slide title\n- One point\n- Another point\n\nSecond slide title\n- One point', if: isOwn },
       { id: 'count', type: 'pick', label: 'Slides', options: [['4', '4'], ['6', '6'], ['8', '8'], ['10', '10']], def: '6', if: isAi },
@@ -119,7 +119,7 @@ export const TOOLS = [
     } },
   { id: 'music', name: 'Music', title: 'Make music', button: 'Make music', icon: 'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',
     fields: [
-      { id: 'engine', type: 'pick', label: 'Made by', options: [['synth', 'Kiln composer'], ['ai', 'AI band']], hint: { synth: 'Unlimited. Composed on your device, a new tune every time.', ai: 'Real AI music, about 12 seconds. A few per day are free.' } },
+      { id: 'engine', type: 'pick', label: 'Made by', options: [['synth', 'Built-in composer'], ['ai', 'AI band']], hint: { synth: 'Unlimited. Composed on your device, a new tune every time.', ai: 'Real AI music, about 12 seconds. A few per day are free.' } },
       { id: 'prompt', type: 'area', label: 'Describe the music', ph: 'Warm acoustic guitar with soft drums', if: v => v.engine === 'ai' },
       { id: 'mood', type: 'pick', label: 'Mood', options: music.options.slice(0, 6), if: v => v.engine === 'synth' },
       { id: 'secs', type: 'pick', label: 'Length', options: [['15', '15 sec'], ['30', '30 sec'], ['60', '1 min'], ['120', '2 min']], def: '30', if: v => v.engine === 'synth' }],
@@ -168,7 +168,7 @@ export const TOOLS = [
     } },
   { id: 'sheet', name: 'Table', title: 'Make a spreadsheet', button: 'Make table', online: isAi, icon: 'M4 4h16v16H4zM4 9.5h16M4 15h16M10 4v16',
     fields: [
-      { id: 'engine', type: 'pick', label: 'Filled in by', options: [['ai', 'AI'], ['own', 'Me']], hint: { ai: ONLINE.replace('writes', 'fills'), own: 'Unlimited, no account. Paste rows with commas or tabs, column names first. Kiln adds totals.' } },
+      { id: 'engine', type: 'pick', label: 'Filled in by', options: [['ai', 'AI'], ['own', 'Me']], hint: { ai: ONLINE.replace('writes', 'fills'), own: 'Unlimited, no account. Paste rows with commas or tabs, column names first. The app adds totals.' } },
       { id: 'prompt', type: 'area', label: 'What should it list?', ph: 'A monthly budget for a family of four', if: isAi },
       { id: 'own', type: 'area', rows: 8, max: 200000, label: 'Your rows', ph: 'Item, Price\nBall, 25\nShoes, 80', if: isOwn },
       { id: 'rows', type: 'pick', label: 'Rows', options: [['8', '8'], ['15', '15'], ['30', '30']], def: '15', if: isAi }],

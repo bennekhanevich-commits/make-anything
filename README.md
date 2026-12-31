@@ -1,8 +1,8 @@
-# Kiln
+# Make Anything
 
 Make pictures, videos, 3D models, slides, music, voices, documents, tables, web pages and logos in one web page, on a phone or a computer. Every download is free, without watermarks.
 
-**Web address, once the repository is public with Pages on: https://bennekhanevich-commits.github.io/kiln/**
+**Open it: https://bennekhanevich-commits.github.io/make-anything/**
 
 ## What runs where
 

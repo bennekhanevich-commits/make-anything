@@ -50,7 +50,7 @@ function drawForm() {
   }
   const busy = job && !job.done, signIn = tool.online?.(v) && !online.connected() && !online.remembered();
   if (tool.online?.(v)) online.load().catch(() => {}); // ready before the click, so the sign-in window is not blocked
-  form.replaceChildren(el('h1', {}, tool.title), ...rows, el('div', { className: 'go' }, el('button', { className: 'primary', disabled: busy }, busy ? 'Working…' : signIn ? 'Sign in and ' + tool.button.toLowerCase() : tool.button), signIn && !busy ? el('p', { className: 'hint' }, 'A Puter window opens for the free sign-in. If you are new, it can start you with a guest account. Kiln never sees your password.') : null, busy && job.tool !== tool ? el('p', { className: 'hint' }, `Still making: ${job.tool.name.toLowerCase()}. You can make this next.`) : null));
+  form.replaceChildren(el('h1', {}, tool.title), ...rows, el('div', { className: 'go' }, el('button', { className: 'primary', disabled: busy }, busy ? 'Working…' : signIn ? 'Sign in and ' + tool.button.toLowerCase() : tool.button), signIn && !busy ? el('p', { className: 'hint' }, 'A Puter window opens for the free sign-in. If you are new, it can start you with a guest account. This app never sees your password.') : null, busy && job.tool !== tool ? el('p', { className: 'hint' }, `Still making: ${job.tool.name.toLowerCase()}. You can make this next.`) : null));
 }
 $('#form').addEventListener('submit', e => { e.preventDefault(); start(); });
 
@@ -96,7 +96,7 @@ function show(it) {
   else if (k === 'model') { view = el('div', { className: 'viewer', role: 'img', 'aria-label': `3D model: ${it.title}. Drag to turn it.` }); import('./gen/model.js').then(m => m.mountViewer(view, f)).then(x => { if (dead) x(); else stop = x; }).catch(e => { console.error(e); view.textContent = 'The preview could not open, but the files below are fine.'; }); }
   else if (k === 'slides') view = el('div', { className: 'pages', tabIndex: 0 }, it.view.pages.map((p, i) => el('img', { src: url(p), alt: `Slide ${i + 1}`, loading: 'lazy' })));
   else if (k === 'table') { const t = it.view.table; view = el('div', { className: 'table', tabIndex: 0 }, el('table', { dir: 'auto' }, el('thead', {}, el('tr', {}, t.columns.map(c => el('th', {}, c)))), el('tbody', {}, t.rows.map(r => el('tr', {}, r.map(c => el('td', { className: typeof c === 'number' ? 'num' : '' }, String(c)))))))); }
-  // Pages written by AI run in a sealed frame with no access to Kiln or its storage.
+  // Pages written by AI run in a sealed frame with no access to this app or its storage.
   else view = el('iframe', { title: it.title, sandbox: k === 'web' ? 'allow-scripts' : '', srcdoc: it.view.html });
   const node = el('article', { className: 'result' }, el('div', { className: 'view ' + k }, view), el('h2', { dir: 'auto' }, it.title), it.note ? el('p', { className: 'hint' }, it.note) : null,
     el('div', { className: 'downloads' }, it.files.map((x, i) => el('button', { className: i ? 'quiet' : 'primary', onclick: () => download(x.blob, x.name) }, icon('M12 4v11M7 11l5 5 5-5M5 20h14'), `${x.label}`, el('small', {}, size(x.blob.size)))),
@@ -114,7 +114,7 @@ function count() { const c = $('#count'); c.hidden = !items.length; c.textConten
 function drawGrid() { $('#zip').hidden = !items.length; $('#grid').replaceChildren(...(items.length ? items.map(card) : [el('p', { className: 'none' }, 'Nothing here yet. ', el('a', { href: '#make' }, 'Make your first thing'))])); }
 $('#zip').addEventListener('click', async e => {
   const b = e.currentTarget, was = b.textContent; b.disabled = true; b.textContent = 'Packing…';
-  try { const { default: Zip } = await import('jszip'), z = new Zip(); items.forEach((it, i) => it.files.forEach(f => z.file(`${String(items.length - i).padStart(3, '0')}-${slug(it.title)}/${f.name}`, f.blob))); download(await z.generateAsync({ type: 'blob' }), 'kiln-everything.zip'); }
+  try { const { default: Zip } = await import('jszip'), z = new Zip(); items.forEach((it, i) => it.files.forEach(f => z.file(`${String(items.length - i).padStart(3, '0')}-${slug(it.title)}/${f.name}`, f.blob))); download(await z.generateAsync({ type: 'blob' }), 'make-anything.zip'); }
   catch (x) { console.error(x); toast('Too much to pack at once on this device. Download things one by one.'); } finally { b.disabled = false; b.textContent = was; }
 });
 

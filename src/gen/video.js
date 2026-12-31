@@ -25,12 +25,12 @@ async function soundtrack(mood, seconds, seed, format, ctx) {
 const FPS = 30, ease = t => t * t * (3 - 2 * t);
 /** scenes: [{ image, caption }] -> finished video file, encoded on this device. */
 export async function renderVideo({ scenes, title, w, h, secs, mood, seed }, ctx) {
-  if (!('VideoEncoder' in window)) throw new Friendly('This browser cannot build videos. Update it, or open Kiln in Chrome, Edge or a recent Safari.');
+  if (!('VideoEncoder' in window)) throw new Friendly('This browser cannot build videos. Update it, or open this page in Chrome, Edge or a recent Safari.');
   await fontsReady();
   const opts = { width: w, height: h, bitrate: 6e6 };
   let format = new Mp4OutputFormat({ fastStart: 'in-memory' }), codec = await getFirstEncodableVideoCodec(['avc', 'hevc', 'av1', 'vp9'], opts);
   if (!codec) { format = new WebMOutputFormat(); codec = await getFirstEncodableVideoCodec(['vp9', 'vp8'], opts); }
-  if (!codec) throw new Friendly('This device has no video encoder that Kiln can use. Try Chrome on a computer.');
+  if (!codec) throw new Friendly('This device has no video encoder this app can use. Try Chrome on a computer.');
   const out = new Output({ format, target: new BufferTarget() }), [c, x] = canvas(w, h);
   const video = new CanvasSource(c, { codec, bitrate: 6e6, keyFrameInterval: 2 });
   out.addVideoTrack(video, { frameRate: FPS });
