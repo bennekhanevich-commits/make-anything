@@ -1,6 +1,6 @@
 // All AI runs here, on the person's own device. No account, no key, no server and so no limits.
 // Each model downloads once from Hugging Face and is then kept in the browser. Every job frees its memory when it ends.
-import { mixedUp } from './facts.js';
+import { mixedUp, tidy } from './facts.js';
 import { parseJson, langOf, latinLang } from './util.js';
 import { tr, current } from './i18n.js';
 import { Friendly, checkPrompt } from './rules.js';
@@ -59,7 +59,7 @@ export async function write(system, user, ctx, { schema, example, tokens = 1800,
       if (!text.trim()) throw new Friendly('The writing AI sent an empty answer. Try again.');
       if (schema && end === 'length') throw new Friendly('That came out too long. Ask for something shorter.');
       if (!schema) return text;
-      const made = parseJson(text), odd = mixedUp(made, example, user, lang); if (!odd || (odd === 'foreign' && go === 3)) return made;
+      const made = parseJson(text), odd = mixedUp(made, example, user, lang); if (!odd || (odd !== 'copied' && go === 3)) return tidy(made);
       console.warn('writing AI', odd); if (go === 3) throw new Friendly('The writing AI got mixed up. Try again, or word it differently.');
       }
     })()]);

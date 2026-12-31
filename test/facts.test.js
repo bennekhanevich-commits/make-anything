@@ -1,4 +1,4 @@
-import test from 'node:test'; import assert from 'node:assert/strict'; import { facts, fit, pick, topic, personal, invented, mixedUp } from '../src/facts.js';
+import test from 'node:test'; import assert from 'node:assert/strict'; import { facts, fit, pick, topic, personal, invented, mixedUp, tidy } from '../src/facts.js';
 const live = () => new AbortController().signal;
 test('only the topic words are looked up', () => {
   assert.deepEqual(topic('תעשה לי מצגת על דולפינים לכיתה ה'), ['דולפינים']); assert.deepEqual(topic('make 5 slides about how volcanoes work for grade 6'), ['volcanoes']); assert.deepEqual(topic('Why bees matter, for a 6th grade class'), ['bees']); assert.deepEqual(topic('Apollo 11'), ['apollo', '11']);
@@ -29,4 +29,8 @@ test('answers that copy the sample or slip into English are caught', () => {
   assert.equal(mixedUp(leak, sample, 'The history of basketball', null), 'copied'); assert.equal(mixedUp(leak, sample, 'Why sleep is good', null), '');
   assert.equal(mixedUp({ points: ['3 slides about why we sleep. The first slide explains'] }, null, 'כדורסל', 'he'), 'foreign'); assert.equal(mixedUp({ points: ['הליגה הטובה בעולם היא ליגת ה-NBA הפועלת בארצות הברית.'], picture: 'a basketball court in the evening light' }, sample, 'כדורסל', 'he'), '');
   assert.deepEqual(invented('30 אלף שחקנים', '30,000 שחקנים'), []);
+});
+test('stray code marks are caught and cut off', () => {
+  const bad = { points: ['The story reflects change over time.</"Each point builds on the last."],', "note 1:** Naismith's invention aimed to reduce injuries.", 'Plain text: it isn\'t broken, and "quoted" words stay.'] };
+  assert.equal(mixedUp(bad, null, 'x', null), 'broken'); assert.deepEqual(tidy(bad).points, ['The story reflects change over time.', "Naismith's invention aimed to reduce injuries.", bad.points[2]]); assert.equal(mixedUp({ points: [bad.points[2], 'Bring [name] and 1891: the start'] }, null, 'x', null), '');
 });

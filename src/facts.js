@@ -54,12 +54,16 @@ const numbers = s => String(s).replace(/^\s*\d+[.)]\s/gm, '').replace(/(\d),(?=\
 export const invented = (made, ...sources) => { const known = new Set(sources.flatMap(numbers).map(n => n.replace(',', '.'))); return [...new Set(numbers(made))].filter(n => { const x = n.replace(',', '.'); return ![x, x * 1e3, x * 1e6, x / 1e3].some(y => known.has(String(y))); }); };
 const texts = (o, key) => typeof o === 'string' ? (key === 'picture' || key === 'hero' ? [] : [o]) : o && typeof o === 'object' ? Object.entries(o).flatMap(([k, x]) => texts(x, k)) : [];
 const count = (s, r) => (s.match(r) || []).length;
-/** What went wrong in an answer: 'copied' when it repeats the sample it was shown, 'foreign' when it slipped into English, or ''. */
+const DEBRIS = /<\/|["'“”]\s*[\]}]|[\[{]\s*["'{\[]|\w["']\s*:\s*[\["']|\*\*|^\s*(?:speaker )?notes?(?: \d+)?\s*:/i;
+/** Cuts stray code marks and whatever follows them off every text. */
+export const tidy = o => typeof o === 'string' ? (DEBRIS.test(o) ? o.replace(/^\s*(?:speaker )?notes?(?: \d+)?\s*:[\s*]*/i, '').replace(/\*\*/g, '').split(DEBRIS)[0].trim() : o) : Array.isArray(o) ? o.map(tidy) : o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).map(([k, x]) => [k, tidy(x)])) : o;
+/** What went wrong in an answer: 'broken' when code marks slipped into a text, 'copied' when it repeats the sample it was shown, 'foreign' when it slipped into English, or ''. */
 export function mixedUp(made, sample, request, lang) {
   const all = texts(made);
   if (sample && !topic(sample[0]).some(w => w.length > 3 && topic(request).some(x => same(w, x)))) {
     const runs = new Set(texts(sample[1]).flatMap(s => { const w = words(s); return w.slice(7).map((_, i) => w.slice(i, i + 8).join(' ')); }));
     if (all.some(s => { const w = words(s); return w.slice(7).some((_, i) => runs.has(w.slice(i, i + 8).join(' '))); })) return 'copied';
   }
+  if (all.some(s => DEBRIS.test(s))) return 'broken';
   return ['he', 'ar', 'fa', 'ru', 'uk', 'bg', 'el', 'hi', 'ja', 'ko', 'zh', 'th'].includes(lang) && all.some(s => s.length > 25 && count(s, /[a-z]/gi) > count(s, /\p{L}/gu) * .6) ? 'foreign' : '';
 }
