@@ -38,10 +38,11 @@ function gridModel(c, heights, widthMm, base, depth, colorAt) {
   const g = new THREE.Group(); g.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .6 }))); return g;
 }
 /** Picture -> raised plaque you can 3D print. Bright areas stand up (or the reverse). */
-export function relief(img, { depth = 5, invert = false }) {
+export function relief(img, { depth = 5, invert = false, map = null }) {
   const s = 230 / Math.max(img.width, img.height), [c, x] = canvas(Math.round(img.width * s), Math.round(img.height * s)); x.filter = 'blur(.7px)'; cover(x, img, 0, 0, c.width, c.height);
   const d = x.getImageData(0, 0, c.width, c.height).data, n = c.width * c.height; let lo = 1, hi = 0; const h = new Float32Array(n);
-  for (let i = 0; i < n; i++) { h[i] = (d[i * 4] * .3 + d[i * 4 + 1] * .59 + d[i * 4 + 2] * .11) / 255; lo = Math.min(lo, h[i]); hi = Math.max(hi, h[i]); }
+  let g = d; if (map) { const [mc, mx] = canvas(c.width, c.height); mx.filter = 'blur(1px)'; mx.drawImage(map, 0, 0, c.width, c.height); g = mx.getImageData(0, 0, c.width, c.height).data; }
+  for (let i = 0; i < n; i++) { h[i] = (g[i * 4] * .3 + g[i * 4 + 1] * .59 + g[i * 4 + 2] * .11) / 255; lo = Math.min(lo, h[i]); hi = Math.max(hi, h[i]); }
   for (let i = 0; i < n; i++) { h[i] = (h[i] - lo) / (hi - lo || 1); if (invert) h[i] = 1 - h[i]; }
   return gridModel(c, h, c.width >= c.height ? 100 : 100 * c.width / c.height, 2, depth, (k, p) => k.setRGB(d[p * 4] / 255, d[p * 4 + 1] / 255, d[p * 4 + 2] / 255, THREE.SRGBColorSpace));
 }
