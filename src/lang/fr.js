@@ -232,7 +232,6 @@ export default {
  "Downloaded AI": "IA téléchargée",
  "Remove downloaded AI": "Supprimer l'IA téléchargée",
  "Where your ideas go": "Où vont vos idées",
- "Nowhere. What you type, your photos and everything you make stay on this device.": "Nulle part. Ce que vous écrivez, vos photos et toutes vos créations restent sur cet appareil.",
  "Using what you make": "Utiliser vos créations",
  "Make Anything never charges or adds a watermark. AI band music is for non-commercial use only. The makers of the picture AI and the voices forbid harmful uses, such as pretending to be a real person.": "Make Anything ne fait jamais payer et n'ajoute jamais de filigrane. La musique du groupe IA est réservée à un usage non commercial. Les créateurs de l'IA d'images et des voix interdisent les usages nuisibles, comme se faire passer pour une vraie personne.",
  "Rules for AI pictures": "Règles des images par IA",
@@ -366,5 +365,16 @@ export default {
  "[opening hours]": "[horaires]",
  "Starting the AI": "Démarrage de l'IA",
  "Starting the voice": "Préparation de la voix",
- "This AI is small enough to run on your device, so it often gets facts, names and dates wrong. Check them before you use this.": "Cette IA est assez petite pour fonctionner sur votre appareil, elle se trompe donc souvent sur les faits, les noms et les dates. Vérifiez-les avant d'utiliser ce texte."
+ "This AI is small enough to run on your device, so it often gets facts, names and dates wrong. Check them before you use this.": "Cette IA est assez petite pour fonctionner sur votre appareil, elle se trompe donc souvent sur les faits, les noms et les dates. Vérifiez-les avant d'utiliser ce texte.",
+ "Facts": "Faits",
+ "From Wikipedia": "De Wikipédia",
+ "AI only": "IA seule",
+ "Sends only the topic words to Wikipedia, which makes facts far more reliable. Letters and stories are never sent.": "N'envoie que les mots du sujet à Wikipédia, ce qui rend les faits bien plus fiables. Les lettres et les histoires ne sont jamais envoyées.",
+ "Nothing leaves your device, but the AI often invents facts.": "Rien ne quitte votre appareil, mais l'IA invente souvent des faits.",
+ "Looking up facts on Wikipedia": "Recherche de faits sur Wikipédia",
+ "No matching Wikipedia article was found.": "Aucun article Wikipédia adapté trouvé.",
+ "The facts come from the Wikipedia article “{title}”. The AI can still mix things up, so check what matters.": "Les faits viennent de l'article Wikipédia « {title} ». L'IA peut encore se tromper, vérifiez donc l'essentiel.",
+ "Source": "Source",
+ "Your photos and everything you make stay on this device. The one exception: slides and documents can look up facts, and then only the topic words go to Wikipedia. Choose “AI only” to turn that off.": "Vos photos et tout ce que vous créez restent sur cet appareil. Seule exception : les présentations et les documents peuvent chercher des faits, et seuls les mots du sujet vont alors à Wikipédia. Choisissez « IA seule » pour désactiver cela.",
+ "Reading the article, which can take two minutes": "Lecture de l'article, cela peut prendre deux minutes"
 };

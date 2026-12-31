@@ -232,7 +232,6 @@ export default {
  "Downloaded AI": "קובצי ה-AI שהורדו",
  "Remove downloaded AI": "הסרת קובצי ה-AI",
  "Where your ideas go": "לאן הרעיונות שלך הולכים",
- "Nowhere. What you type, your photos and everything you make stay on this device.": "לשום מקום. מה שמקלידים, התמונות וכל מה שיוצרים נשארים על המכשיר הזה.",
  "Using what you make": "שימוש במה שיצרת",
  "Make Anything never charges or adds a watermark. AI band music is for non-commercial use only. The makers of the picture AI and the voices forbid harmful uses, such as pretending to be a real person.": "Make Anything אף פעם לא גובה כסף ולא מוסיף סימן מים. המוזיקה של להקת ה-AI היא לשימוש לא מסחרי בלבד. יוצרי ה-AI של התמונות ושל הקולות אוסרים שימוש מזיק, כמו התחזות לאדם אמיתי.",
  "Rules for AI pictures": "הכללים לתמונות AI",
@@ -366,5 +365,16 @@ export default {
  "[opening hours]": "[שעות הפתיחה]",
  "Starting the AI": "מפעיל את ה-AI",
  "Starting the voice": "מכין את הקול",
- "This AI is small enough to run on your device, so it often gets facts, names and dates wrong. Check them before you use this.": "ה-AI הזה קטן מספיק כדי לפעול על המכשיר שלך, ולכן הוא טועה הרבה בעובדות, בשמות ובתאריכים. בדקו אותם לפני שמשתמשים בזה."
+ "This AI is small enough to run on your device, so it often gets facts, names and dates wrong. Check them before you use this.": "ה-AI הזה קטן מספיק כדי לפעול על המכשיר שלך, ולכן הוא טועה הרבה בעובדות, בשמות ובתאריכים. בדקו אותם לפני שמשתמשים בזה.",
+ "Facts": "עובדות",
+ "From Wikipedia": "מוויקיפדיה",
+ "AI only": "רק AI",
+ "Sends only the topic words to Wikipedia, which makes facts far more reliable. Letters and stories are never sent.": "רק מילות הנושא נשלחות לוויקיפדיה, וכך העובדות הרבה יותר אמינות. מכתבים וסיפורים לא נשלחים אף פעם.",
+ "Nothing leaves your device, but the AI often invents facts.": "שום דבר לא יוצא מהמכשיר, אבל ה-AI ממציא עובדות לעיתים קרובות.",
+ "Looking up facts on Wikipedia": "מחפש עובדות בוויקיפדיה",
+ "No matching Wikipedia article was found.": "לא נמצא ערך מתאים בוויקיפדיה.",
+ "The facts come from the Wikipedia article “{title}”. The AI can still mix things up, so check what matters.": "העובדות מהערך „{title}” בוויקיפדיה. ה-AI עדיין עלול להתבלבל, אז בדקו את מה שחשוב.",
+ "Source": "מקור",
+ "Your photos and everything you make stay on this device. The one exception: slides and documents can look up facts, and then only the topic words go to Wikipedia. Choose “AI only” to turn that off.": "התמונות וכל מה שיוצרים נשארים על המכשיר הזה. יש יוצא מן הכלל אחד: מצגות ומסמכים יכולים לחפש עובדות, ואז רק מילות הנושא נשלחות לוויקיפדיה. כדי לכבות את זה בוחרים „רק AI”.",
+ "Reading the article, which can take two minutes": "קורא את הערך, זה יכול לקחת שתי דקות"
 };

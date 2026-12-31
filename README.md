@@ -6,6 +6,8 @@ Make pictures, videos, 3D models, slides, music, voices, documents, tables, web 
 
 Everything runs on the visitor's own device. There is no account, no server, no key and no limit.
 
+The writing AI is small and knows few facts, so slides and documents look the topic up on Wikipedia first and name the article as their source. Only the topic words are sent, never letters or stories, and the visitor can turn it off.
+
 The whole site speaks English, Hebrew, Arabic, Spanish, Portuguese, Russian, French and German, with right to left layout for Hebrew and Arabic. It starts in the visitor's own language, and what it makes comes back in the language that was typed.
 
 ## The AI inside
@@ -45,6 +47,7 @@ Every push to `main` is tested and built by GitHub Actions. It is also published
 | `src/tools.js` | The list of tools: their options and what each one does |
 | `src/device.js` | Runs the AI models on the device |
 | `src/i18n.js`, `src/lang/` | The site's languages. The English sentence is the key, and a test fails when a translation is missing |
+| `src/facts.js` | Finds the matching Wikipedia article and picks its useful sentences |
 | `src/rules.js` | The content rule and friendly errors |
 | `src/gen/` | The generators that run on the device |
 | `src/util.js` | Pure helpers, covered by `test/` |

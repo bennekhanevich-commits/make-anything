@@ -232,7 +232,6 @@ export default {
  "Downloaded AI": "الذكاء الاصطناعي الذي تم تنزيله",
  "Remove downloaded AI": "إزالة ما تم تنزيله",
  "Where your ideas go": "أين تذهب أفكارك",
- "Nowhere. What you type, your photos and everything you make stay on this device.": "لا تذهب إلى أي مكان. ما تكتبه وصورك وكل ما تصنعه يبقى على هذا الجهاز.",
  "Using what you make": "استخدام ما تصنعه",
  "Make Anything never charges or adds a watermark. AI band music is for non-commercial use only. The makers of the picture AI and the voices forbid harmful uses, such as pretending to be a real person.": "لا يطلب Make Anything أي مال ولا يضيف علامة مائية أبدا. موسيقى فرقة الذكاء الاصطناعي للاستخدام غير التجاري فقط. يمنع صانعو الذكاء الاصطناعي للصور والأصوات الاستخدامات الضارة، مثل انتحال شخصية إنسان حقيقي.",
  "Rules for AI pictures": "قواعد صور الذكاء الاصطناعي",
@@ -366,5 +365,16 @@ export default {
  "[opening hours]": "[ساعات العمل]",
  "Starting the AI": "جارٍ تشغيل الذكاء الاصطناعي",
  "Starting the voice": "جارٍ تجهيز الصوت",
- "This AI is small enough to run on your device, so it often gets facts, names and dates wrong. Check them before you use this.": "هذا الذكاء الاصطناعي صغير ليعمل على جهازك، لذا كثيرا ما يخطئ في الحقائق والأسماء والتواريخ. تحقق منها قبل الاستخدام."
+ "This AI is small enough to run on your device, so it often gets facts, names and dates wrong. Check them before you use this.": "هذا الذكاء الاصطناعي صغير ليعمل على جهازك، لذا كثيرا ما يخطئ في الحقائق والأسماء والتواريخ. تحقق منها قبل الاستخدام.",
+ "Facts": "الحقائق",
+ "From Wikipedia": "من ويكيبيديا",
+ "AI only": "الذكاء الاصطناعي فقط",
+ "Sends only the topic words to Wikipedia, which makes facts far more reliable. Letters and stories are never sent.": "تُرسل كلمات الموضوع فقط إلى ويكيبيديا، فتصبح الحقائق أكثر موثوقية بكثير. لا تُرسل الرسائل والقصص أبدا.",
+ "Nothing leaves your device, but the AI often invents facts.": "لا شيء يغادر جهازك، لكن الذكاء الاصطناعي كثيرا ما يختلق الحقائق.",
+ "Looking up facts on Wikipedia": "جارٍ البحث عن الحقائق في ويكيبيديا",
+ "No matching Wikipedia article was found.": "لم يتم العثور على مقالة مناسبة في ويكيبيديا.",
+ "The facts come from the Wikipedia article “{title}”. The AI can still mix things up, so check what matters.": "الحقائق من مقالة ويكيبيديا «{title}». قد يخلط الذكاء الاصطناعي بين الأمور، لذا تحقق من المهم.",
+ "Source": "المصدر",
+ "Your photos and everything you make stay on this device. The one exception: slides and documents can look up facts, and then only the topic words go to Wikipedia. Choose “AI only” to turn that off.": "تبقى صورك وكل ما تنشئه على هذا الجهاز. الاستثناء الوحيد: يمكن للعروض والمستندات البحث عن الحقائق، وعندها تُرسل كلمات الموضوع فقط إلى ويكيبيديا. اختر «الذكاء الاصطناعي فقط» لإيقاف ذلك.",
+ "Reading the article, which can take two minutes": "جارٍ قراءة المقالة، قد يستغرق ذلك دقيقتين"
 };

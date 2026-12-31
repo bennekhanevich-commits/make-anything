@@ -232,7 +232,6 @@ export default {
  "Downloaded AI": "Скачанный ИИ",
  "Remove downloaded AI": "Удалить скачанный ИИ",
  "Where your ideas go": "Куда попадают ваши идеи",
- "Nowhere. What you type, your photos and everything you make stay on this device.": "Никуда. Всё, что вы пишете, ваши фото и всё, что вы создаёте, остаётся на этом устройстве.",
  "Using what you make": "Как использовать созданное",
  "Make Anything never charges or adds a watermark. AI band music is for non-commercial use only. The makers of the picture AI and the voices forbid harmful uses, such as pretending to be a real person.": "Make Anything никогда не берёт плату и не добавляет водяные знаки. Музыка ИИ-группы только для некоммерческого использования. Создатели ИИ для картинок и голосов запрещают вредное использование, например выдавать себя за реального человека.",
  "Rules for AI pictures": "Правила для картинок от ИИ",
@@ -366,5 +365,16 @@ export default {
  "[opening hours]": "[часы работы]",
  "Starting the AI": "Запускаем ИИ",
  "Starting the voice": "Готовим голос",
- "This AI is small enough to run on your device, so it often gets facts, names and dates wrong. Check them before you use this.": "Этот ИИ достаточно мал, чтобы работать на вашем устройстве, поэтому часто ошибается в фактах, именах и датах. Проверьте их перед использованием."
+ "This AI is small enough to run on your device, so it often gets facts, names and dates wrong. Check them before you use this.": "Этот ИИ достаточно мал, чтобы работать на вашем устройстве, поэтому часто ошибается в фактах, именах и датах. Проверьте их перед использованием.",
+ "Facts": "Факты",
+ "From Wikipedia": "Из Википедии",
+ "AI only": "Только ИИ",
+ "Sends only the topic words to Wikipedia, which makes facts far more reliable. Letters and stories are never sent.": "В Википедию отправляются только слова темы, и факты становятся намного надёжнее. Письма и рассказы не отправляются никогда.",
+ "Nothing leaves your device, but the AI often invents facts.": "Ничего не покидает ваше устройство, но ИИ часто выдумывает факты.",
+ "Looking up facts on Wikipedia": "Ищем факты в Википедии",
+ "No matching Wikipedia article was found.": "Подходящая статья в Википедии не найдена.",
+ "The facts come from the Wikipedia article “{title}”. The AI can still mix things up, so check what matters.": "Факты взяты из статьи Википедии «{title}». ИИ всё ещё может что-то перепутать, поэтому проверьте важное.",
+ "Source": "Источник",
+ "Your photos and everything you make stay on this device. The one exception: slides and documents can look up facts, and then only the topic words go to Wikipedia. Choose “AI only” to turn that off.": "Ваши фото и всё, что вы создаёте, остаются на этом устройстве. Есть одно исключение: презентации и документы могут искать факты, и тогда в Википедию отправляются только слова темы. Чтобы отключить это, выберите «Только ИИ».",
+ "Reading the article, which can take two minutes": "Читаем статью, это может занять две минуты"
 };

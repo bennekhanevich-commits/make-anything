@@ -65,7 +65,7 @@ async function start() {
   try {
     lock = await navigator.wakeLock?.request('screen').catch(() => null);
     const r = await t.run(v, ctx); ac.signal.throwIfAborted();
-    const item = { id: crypto.randomUUID(), created: Date.now(), tool: t.id, ...r, note: [r.note, ...me.notes].filter(Boolean) };
+    const item = { id: crypto.randomUUID(), created: Date.now(), tool: t.id, ...r, note: [...[r.note].flat(), ...me.notes].filter(Boolean) };
     items.unshift(item); results[t.id] = { item }; count();
     try { await store.save(item); } catch (e) { console.error(e); toast('Made, but not saved: this browser is out of space. Download it now.'); }
     if (tool !== t || $('#make').hidden) toast(tr('Ready: {name}', { name: tr(t.name) }));
