@@ -10,7 +10,19 @@ export function rng(seed) {
 }
 export const newSeed = () => Math.floor(Math.random() * 2147483647);
 export const isRtl = s => /[\u0590-\u08ff\ufb1d-\ufefc]/.test(String(s).slice(0, 400));
-export const needsTranslation = s => /[^\u0000-\u024f\u2000-\u206f\u20a0-\u20cf\u{1f000}-\u{1faff}\u2600-\u27bf\ufe0f]/u.test(s);
+/** Language code of text the on-device AI cannot handle by itself, or null. */
+export function langOf(s) {
+  s = String(s); const rows = [['he', /[\u0590-\u05ff]/g], ['ar', /[\u0600-\u06ff]/g], ['ru', /[\u0400-\u04ff]/g], ['el', /[\u0370-\u03ff]/g], ['hi', /[\u0900-\u097f]/g], ['th', /[\u0e00-\u0e7f]/g], ['ko', /[\uac00-\ud7af]/g], ['ja', /[\u3040-\u30ff]/g], ['zh', /[\u4e00-\u9fff]/g]].map(([l, r]) => [l, (s.match(r) || []).length]);
+  const kana = rows[7][1], best = kana ? rows[7] : rows.reduce((a, b) => b[1] > a[1] ? b : a); if (best[1] < 2) return null;
+  if (best[0] === 'ru' && /[іїєґ]/i.test(s)) return 'uk'; if (best[0] === 'ar' && /[پچژگ]/.test(s)) return 'fa'; return best[0];
+}
+const COMMON = { en: 'the and is are of to a in that for with my it on about how why what who me i you make', es: 'el la los las un una y que de en es por para con mi mis del como sobre se al su hola cómo qué años', pt: 'o a os as um uma e que de em é por para com meu minha do da no na como sobre não ao você olá são', fr: 'le la les un une et que de en est pour avec mon ma mes du des sur dans je au qui comment ce à bonjour', de: 'der die das ein eine und ist zu in mit mein meine von für auf den dem ich nicht wie über im am hallo', it: 'il lo la gli un una e che di in è per con mio mia del della come sul non sono ciao perché', nl: 'de het een en van is in op te met mijn voor dat niet hoe over zijn', pl: 'i w na z do się jest nie to że o dla mój jak przez', tr: 've bir bu için ile da de ne nasıl çok benim hakkında', ro: 'și un o în de la cu pe este pentru meu mea despre cum nu', id: 'dan yang di ke dari untuk dengan saya ini itu tentang bagaimana', sv: 'och en ett i på är för med min mitt om hur att det som' };
+const MARKS = { es: /[ñ¿¡]/i, pt: /[ãõ]/i, de: /ß/, pl: /[łąęśźż]/i, tr: /[ığş]/i, ro: /[țș]/i };
+/** Best guess for text in Latin letters: a language code, or null for English. Unclear text takes the hint. */
+export function latinLang(s, hint = 'en') {
+  const w = String(s).toLowerCase().match(/[\p{L}\p{M}]+/gu) || [], score = Object.entries(COMMON).map(([l, c]) => { const set = new Set(c.split(' ')); return [l, w.filter(x => set.has(x)).length + (MARKS[l]?.test(s) ? 1.5 : 0) + (l === hint ? .4 : 0)]; }).sort((a, b) => b[1] - a[1]);
+  const top = score[0][1] < 1 ? (COMMON[hint] ? hint : 'en') : score[0][0]; return top === 'en' ? null : top;
+}
 
 export function slug(s, fallback = 'creation') {
   const t = String(s).normalize('NFKC').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 48).replace(/-+$/, '');
@@ -35,25 +47,7 @@ export function parseJson(text) {
   throw new Error('The writing AI sent back something unreadable. Press the button to try again.');
 }
 
-export function parseSse(text) {
-  const events = String(text).trim().split(/\r?\n\r?\n/).map(b => ({
-    event: /^event: ?(.*)$/m.exec(b)?.[1]?.trim(),
-    data: /^data: ?(.*)$/m.exec(b)?.[1],
-  }));
-  return events.findLast(e => e.event === 'complete' || e.event === 'error') || null;
-}
-
-/** First https file link on a Hugging Face host anywhere inside an engine's answer. */
-export function findUrl(v) {
-  if (!v || typeof v !== 'object') return null;
-  if (typeof v.url === 'string') {
-    try { const u = new URL(v.url); if (u.protocol === 'https:' && u.hostname.endsWith('.hf.space')) return u.href; } catch { /* not a link */ }
-  }
-  for (const x of Object.values(v)) { const u = findUrl(x); if (u) return u; }
-  return null;
-}
-
-const BLOCKED = /\b(nudes?|nudity|naked|nsfw|porn\w*|hentai|erotic\w*|sexual\w*|sexy|topless|lingerie|undress\w*|fetish\w*)\b|עירום|פורנו|ערומ/i;
+const BLOCKED = /\b(nudes?|nudity|naked|nsfw|porn\w*|hentai|erotic\w*|sexual\w*|sexy|topless|lingerie|undress\w*|fetish\w*)\b|עירום|פורנו|ערומ|порн|голая|голый|эротик|إباحي|عارية|عاريه|desnud|pornogr|erótic|nackt|érotique/i;
 export const isBlocked = s => BLOCKED.test(s);
 
 const esc = s => String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -73,7 +67,7 @@ export function cleanTable(t) {
   return { title: String(t.title || 'Table'), columns, rows, sum };
 }
 
-export function sheetXml({ columns, rows, sum }) {
+export function sheetXml({ columns, rows, sum, total }) {
   const cell = (v, r, c, s = 0) => typeof v === 'number'
     ? `<c r="${colName(c)}${r}" s="${s}"><v>${v}</v></c>`
     : `<c r="${colName(c)}${r}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${esc(v)}</t></is></c>`;
@@ -84,10 +78,10 @@ export function sheetXml({ columns, rows, sum }) {
   if (sum.length) {
     const n = rows.length + 2;
     body += `<row r="${n}">${columns.map((c, i) => {
-      if (i === 0) return cell(rtl ? 'סה״כ' : 'Total', n, 0, 1);
+      if (i === 0) return cell(total || 'Total', n, 0, 1);
       if (!sum.includes(c)) return '';
-      const total = rows.reduce((a, r) => a + r[i], 0);
-      return `<c r="${colName(i)}${n}" s="1"><f>SUM(${colName(i)}2:${colName(i)}${n - 1})</f><v>${total}</v></c>`;
+      const all = rows.reduce((a, r) => a + r[i], 0);
+      return `<c r="${colName(i)}${n}" s="1"><f>SUM(${colName(i)}2:${colName(i)}${n - 1})</f><v>${all}</v></c>`;
     }).join('')}</row>`;
   }
   return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"${rtl}><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${body}</sheetData></worksheet>`;
@@ -113,7 +107,7 @@ export function wavBytes(channels, rate) {
 /** Split long text into speakable pieces without cutting words. */
 export function speechChunks(text, max = 260) {
   const out = [];
-  for (const s of String(text).replace(/\s+/g, ' ').trim().match(/[^.!?…]+[.!?…]*["')\]]*\s*/g) || []) {
+  for (const s of String(text).replace(/\s+/g, ' ').trim().match(/[^.!?…。！？؟]+[.!?…。！？؟]*["')\]]*\s*/g) || []) {
     let rest = s.trim();
     while (rest.length > max) { let cut = rest.lastIndexOf(' ', max); if (cut < 40) cut = max; out.push(rest.slice(0, cut)); rest = rest.slice(cut).trim(); }
     if (!rest) continue;

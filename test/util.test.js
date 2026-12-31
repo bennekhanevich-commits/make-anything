@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as U from '../src/util.js';
 import { compose, moods, RATE } from '../src/gen/music.js';
+import { noise, schedule, solve } from '../src/gen/diffuse.js';
 import { logoSvg } from '../src/gen/logo.js';
 
 test('own text becomes slides', () => {
@@ -18,19 +19,17 @@ test('finds JSON inside chatter, with braces in strings', () => {
   assert.deepEqual(U.parseJson('Sure {not json} ```json\n{"a":"}{","b":[1,{"c":2}]}\n``` ok'), { a: '}{', b: [1, { c: 2 }] });
   assert.throws(() => U.parseJson('{"a": 1'), /unreadable/);
 });
-test('takes the last useful event from an engine', () => {
-  assert.equal(U.parseSse('event: heartbeat\ndata: null\n\nevent: complete\ndata: [1]\n\n').data, '[1]');
-  assert.equal(U.parseSse('event: error\ndata: null').event, 'error');
-  assert.equal(U.parseSse(''), null);
+test('knows which languages need translating', () => {
+  assert.deepEqual(['שלום לכולם', 'привет мир', 'привіт їжак', 'مرحبا', 'こんにちは世界', '你好世界', '안녕하세요', 'café 🙂 “ok”', 'Hello', ''].map(U.langOf), ['he', 'ru', 'uk', 'ar', 'ja', 'zh', 'ko', null, null, null]);
 });
-test('only follows files hosted by the engine', () => {
-  assert.equal(U.findUrl([[{ url: 'https://a-b.hf.space/file=x.glb' }]]), 'https://a-b.hf.space/file=x.glb');
-  assert.equal(U.findUrl([{ url: 'https://evil.example/x' }]), null);
-  assert.equal(U.findUrl([{ url: 'https://hf.space.evil.example/x' }]), null);
+test('picture maths: noise is steady and the solver lands on the target', () => {
+  const n = noise(20000, 5), mean = n.reduce((a, b) => a + b) / n.length, v = n.reduce((a, b) => a + b * b, 0) / n.length; assert.ok(Math.abs(mean) < .03 && Math.abs(v - 1) < .05); assert.deepEqual(noise(5, 9), noise(5, 9));
+  const { sigmas, times } = schedule(9); assert.equal(sigmas.length, 10); assert.equal(sigmas[9], 0); assert.ok(sigmas.every((s, i) => !i || s < sigmas[i - 1])); assert.ok(Math.abs(sigmas[0] - 14.6) < .1 && times[0] > 998 && times[8] < 1);
+  const goal = Float32Array.of(.3, -.7); let x = noise(2, 1).map(a => a * sigmas[0]), prev = null; for (let i = 0; i < 9; i++) { x = solve(x, goal, prev, sigmas[i - 1], sigmas[i], sigmas[i + 1]); prev = goal; } assert.deepEqual(x, goal);
 });
 test('file names, languages and the content rule', () => {
   assert.equal(U.slug('A fox: in / snow!'), 'A-fox-in-snow'); assert.equal(U.slug('שלום עולם'), 'שלום-עולם'); assert.equal(U.slug('***'), 'creation');
-  assert.ok(U.isRtl('שלום')); assert.ok(U.needsTranslation('חתול')); assert.ok(!U.needsTranslation('café 🙂 “ok”'));
+  assert.ok(U.isRtl('שלום'));
   assert.ok(U.isBlocked('a nude person')); assert.ok(!U.isBlocked('a denuded hill in Sussex'));
 });
 test('tables: numbers, totals, CSV safety', () => {
@@ -62,3 +61,11 @@ for (const mood of moods) test('music: ' + mood, async () => {
   assert.equal(l.length, 12 * RATE); assert.equal(r.length, l.length); assert.ok(peak <= .9 && peak > .3); assert.ok(Math.sqrt(sum / l.length) > .02);
 });
 test('logo names cannot inject markup', () => { for (const s of ['petals', 'blocks', 'rings', 'letter']) assert.ok(!logoSvg('<script>', '"&', s, 3).includes('<script>')); });
+test('a large download survives silence and dropped connections', async () => {
+  const { steadyFetch } = await import('../src/gen/files.js'), data = Uint8Array.from({ length: 1.5e6 }, (_, i) => i * 7 % 251), asked = [];
+  const get = async (u, o) => { const from = Number(/bytes=(\d+)/.exec(o.headers.get('Range') || '')?.[1] || 0), n = asked.push(from); let sent = from;
+    if (n === 3) return new Promise((_, no) => o.signal.addEventListener('abort', () => no(new Error('aborted')))); // never answers
+    return new Response(new ReadableStream({ pull(c) { if (sent >= data.length) return c.close(); if (sent - from >= 5e5 && n < 5) return n === 2 ? c.error(new Error('dropped')) : new Promise(() => {}); c.enqueue(data.slice(sent, sent += 1e5)); } }), { status: from ? 206 : 200, headers: { 'content-length': String(data.length - from) } }); };
+  const r = await steadyFetch('x', {}, { quiet: 60, get }); assert.deepEqual(new Uint8Array(await r.arrayBuffer()), data); assert.ok(asked.length > 2 && asked[1] > 0, asked.join());
+  await assert.rejects(steadyFetch('x', {}, { quiet: 5, tries: 2, get: () => new Promise(() => {}) }), /quiet/);
+});

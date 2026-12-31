@@ -1,7 +1,8 @@
 import { Output, Mp4OutputFormat, WebMOutputFormat, BufferTarget, CanvasSource, AudioBufferSource, getFirstEncodableVideoCodec, getFirstEncodableAudioCodec } from 'mediabunny';
 import { canvas, cover, textBox, fontsReady, thumb } from './draw.js';
 import { compose, RATE } from './music.js';
-import { Friendly } from '../net.js';
+import { Friendly } from '../rules.js';
+import { tr } from '../i18n.js';
 
 /** Some browsers' AAC encoders turn very pure tones into loud bursts. Encode, decode and look before trusting one. */
 async function survives(codec, buffer) {
@@ -63,7 +64,7 @@ export async function renderVideo({ scenes, title, w, h, secs, mood, seed }, ctx
       scene(i, local); x.globalAlpha = 1;
       const edge = Math.min(1, t / .4, (total - t) / .6); if (edge < 1) { x.fillStyle = `rgba(0,0,0,${1 - Math.max(0, edge)})`; x.fillRect(0, 0, w, h); }
       await video.add(t, 1 / FPS);
-      if (f % 15 === 0) { ctx.say(`Building the video: ${Math.round(f / frames * 100)}%`); await new Promise(r => setTimeout(r)); }
+      if (f % 15 === 0) { ctx.say(tr('Building the video: {n}%', { n: Math.round(f / frames * 100) })); await new Promise(r => setTimeout(r)); }
     }
     video.close();
   };
