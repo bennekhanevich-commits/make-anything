@@ -1,5 +1,6 @@
 // All AI runs here, on the person's own device. No account, no key, no server and so no limits.
 // Each model downloads once from Hugging Face and is then kept in the browser. Every job frees its memory when it ends.
+import { mixedUp, tidy } from './facts.js';
 import { parseJson, langOf, latinLang } from './util.js';
 import { tr, current } from './i18n.js';
 import { Friendly, checkPrompt } from './rules.js';
@@ -36,7 +37,7 @@ function work(worker, message, ctx, what, on, transfer = []) {
 const helper = () => new Worker(new URL('./gen/ai.worker.js', import.meta.url), { type: 'module' });
 
 /** Writes text. Give a JSON schema to get an object of exactly that shape, and an example [request, answer] to show a small model what good looks like. */
-export async function write(system, user, ctx, { schema, example, tokens = 1800, doing = 'Writing', lang = null } = {}) {
+export async function write(system, user, ctx, { schema, example, tokens = 1800, doing = 'Writing', lang = null, room = 4096, heat = .3 } = {}) {
   ctx.say('Starting the writing AI'); keep();
   const [{ Wllama, LoggerWithoutDebug }, { default: wasm }] = await Promise.all([import('@wllama/wllama'), import('@wllama/wllama/esm/wasm/wllama.wasm?url')]);
   const w = new Wllama({ default: wasm }, { logger: LoggerWithoutDebug }), stop = new Promise((_, no) => ctx.signal.addEventListener('abort', () => no(ctx.signal.reason), { once: true })); stop.catch(() => {});
@@ -47,16 +48,20 @@ export async function write(system, user, ctx, { schema, example, tokens = 1800,
         const stop = new AbortController(), end = () => stop.abort(ctx.signal.reason); let seen = Date.now(), loading = true; ctx.signal.addEventListener('abort', end);
         const watch = setInterval(() => { if (loading && Date.now() - seen > 12000) stop.abort(); }, 1000);
         try {
-          await w.loadModelFromHF(writerFor(lang, small()), { n_ctx: 4096, n_gpu_layers: 0, signal: stop.signal, progressCallback: ({ loaded, total }) => { if (loaded > best) { best = loaded; quiet = 0; } seen = Date.now(); loading = loaded < total; ctx.say(loading ? pct(loaded / total) : 'Starting the writing AI'); } });
+          await w.loadModelFromHF(writerFor(lang, small()), { n_ctx: room, n_gpu_layers: 0, signal: stop.signal, progressCallback: ({ loaded, total }) => { if (loaded > best) { best = loaded; quiet = 0; } seen = Date.now(); loading = loaded < total; ctx.say(loading ? pct(loaded / total) : 'Starting the writing AI'); } });
           break;
         } catch (e) { if (ctx.signal.aborted || !stop.signal.aborted || ++quiet > 5) throw e; } finally { clearInterval(watch); ctx.signal.removeEventListener('abort', end); }
       }
-      ctx.say(doing); let text = '', end;
-      const s = await w.createChatCompletion({ messages: [{ role: 'system', content: schema ? `${system} Inside the texts, never use the " sign.` : system }, ...(example ? [{ role: 'user', content: example[0] }, { role: 'assistant', content: JSON.stringify(example[1]) }] : []), { role: 'user', content: lang ? `${user}\n\nWrite the whole answer in ${named(lang)}.` : user }], chat_template_kwargs: { enable_thinking: false }, max_tokens: tokens, temperature: .3, min_p: .1, repeat_penalty: 1.05, stream: true, ...(schema ? { response_format: { type: 'json_schema', json_schema: { name: 'answer', schema, strict: true } } } : {}) });
+      const notes = room > 4096; for (let go = 1; ; go++) {
+      ctx.say(notes ? 'Reading the article, which can take two minutes' : doing); let text = '', end;
+      const s = await w.createChatCompletion({ messages: [{ role: 'system', content: schema ? `${system} Inside the texts, never use the " sign.` : system }, ...(example ? [{ role: 'user', content: example[0] }, { role: 'assistant', content: JSON.stringify(example[1]) }] : []), { role: 'user', content: lang ? `${user}\n\nWrite the whole answer in ${named(lang)}.` : user }], chat_template_kwargs: { enable_thinking: false }, max_tokens: tokens, temperature: heat + (go - 1) * .2, min_p: .1, repeat_penalty: 1.05, stream: true, ...(schema ? { response_format: { type: 'json_schema', json_schema: { name: 'answer', schema, strict: true } } } : {}) });
       for await (const c of s) { const x = c.choices?.[0]; text += x?.delta?.content || ''; end = x?.finish_reason || end; if (text) ctx.say(tr('{doing}: {n} words', { doing: tr(doing), n: text.split(/\s+/).length })); }
       if (!text.trim()) throw new Friendly('The writing AI sent an empty answer. Try again.');
       if (schema && end === 'length') throw new Friendly('That came out too long. Ask for something shorter.');
-      return schema ? parseJson(text) : text;
+      if (!schema) return text;
+      const made = parseJson(text), odd = mixedUp(made, example, user, lang); if (!odd || (odd !== 'copied' && go === 3)) return tidy(made);
+      console.warn('writing AI', odd); if (go === 3) throw new Friendly('The writing AI got mixed up. Try again, or word it differently.');
+      }
     })()]);
   } catch (e) { if (ctx.signal.aborted || e instanceof Friendly) throw e; console.error('writing AI', e); throw failed(); }
   finally { w.exit().catch(() => {}); }
