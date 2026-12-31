@@ -356,7 +356,6 @@ export default {
  "Writing": "جارٍ الكتابة",
  "Text length": "طول النص",
  "Read it through and replace anything in [brackets].": "اقرأ النص واستبدل كل ما بين [قوسين].",
- "This AI is small enough to run on your device, so it makes mistakes. Check facts and numbers.": "هذا الذكاء الاصطناعي صغير ليعمل على جهازك، لذا قد يخطئ. تحقق من الحقائق والأرقام.",
  "Writing takes a few minutes in this language.": "تستغرق الكتابة بهذه اللغة بضع دقائق.",
  "Each AI downloads once, the first time you use it: writing 730 MB (Hebrew 1.1 GB, Russian and many others 1.3 GB), pictures 600 MB, music 660 MB, translation 630 MB, 3D depth 30 MB. Voices: English 90 MB, Hebrew 510 MB, all other languages together 210 MB. Use Wi-Fi.": "يتم تنزيل كل ذكاء اصطناعي مرة واحدة عند أول استخدام: الكتابة 730 ميغابايت (العبرية 1.1 GB، والروسية ولغات كثيرة أخرى 1.3 GB)، الصور 600، الموسيقى 660، الترجمة 630، العمق ثلاثي الأبعاد 30. الأصوات: الإنجليزية 90، العبرية 510، وجميع اللغات الأخرى معا 210. استخدم Wi-Fi.",
  "[time]": "[الوقت]",
@@ -366,5 +365,6 @@ export default {
  "[date]": "[التاريخ]",
  "[opening hours]": "[ساعات العمل]",
  "Starting the AI": "جارٍ تشغيل الذكاء الاصطناعي",
- "Starting the voice": "جارٍ تجهيز الصوت"
+ "Starting the voice": "جارٍ تجهيز الصوت",
+ "This AI is small enough to run on your device, so it often gets facts, names and dates wrong. Check them before you use this.": "هذا الذكاء الاصطناعي صغير ليعمل على جهازك، لذا كثيرا ما يخطئ في الحقائق والأسماء والتواريخ. تحقق منها قبل الاستخدام."
 };

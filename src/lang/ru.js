@@ -356,7 +356,6 @@ export default {
  "Writing": "Пишем",
  "Text length": "Длина текста",
  "Read it through and replace anything in [brackets].": "Прочитайте и замените всё, что в [скобках].",
- "This AI is small enough to run on your device, so it makes mistakes. Check facts and numbers.": "Этот ИИ достаточно мал, чтобы работать на вашем устройстве, поэтому он ошибается. Проверяйте факты и числа.",
  "Writing takes a few minutes in this language.": "На этом языке текст пишется несколько минут.",
  "Each AI downloads once, the first time you use it: writing 730 MB (Hebrew 1.1 GB, Russian and many others 1.3 GB), pictures 600 MB, music 660 MB, translation 630 MB, 3D depth 30 MB. Voices: English 90 MB, Hebrew 510 MB, all other languages together 210 MB. Use Wi-Fi.": "Каждый ИИ скачивается один раз, при первом использовании: тексты 730 МБ (иврит 1,1 ГБ, русский и многие другие 1,3 ГБ), картинки 600 МБ, музыка 660 МБ, перевод 630 МБ, глубина 3D 30 МБ. Голоса: английский 90 МБ, иврит 510 МБ, все остальные языки вместе 210 МБ. Используйте Wi-Fi.",
  "[time]": "[время]",
@@ -366,5 +365,6 @@ export default {
  "[date]": "[дата]",
  "[opening hours]": "[часы работы]",
  "Starting the AI": "Запускаем ИИ",
- "Starting the voice": "Готовим голос"
+ "Starting the voice": "Готовим голос",
+ "This AI is small enough to run on your device, so it often gets facts, names and dates wrong. Check them before you use this.": "Этот ИИ достаточно мал, чтобы работать на вашем устройстве, поэтому часто ошибается в фактах, именах и датах. Проверьте их перед использованием."
 };

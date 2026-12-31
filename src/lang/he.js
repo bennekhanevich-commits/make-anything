@@ -356,7 +356,6 @@ export default {
  "Writing": "כותב",
  "Text length": "אורך הטקסט",
  "Read it through and replace anything in [brackets].": "קראו את הטקסט והחליפו את מה שמופיע ב[סוגריים].",
- "This AI is small enough to run on your device, so it makes mistakes. Check facts and numbers.": "ה-AI הזה קטן מספיק כדי לפעול על המכשיר שלך, ולכן הוא טועה לפעמים. בדקו עובדות ומספרים.",
  "Writing takes a few minutes in this language.": "הכתיבה בשפה הזאת אורכת כמה דקות.",
  "Each AI downloads once, the first time you use it: writing 730 MB (Hebrew 1.1 GB, Russian and many others 1.3 GB), pictures 600 MB, music 660 MB, translation 630 MB, 3D depth 30 MB. Voices: English 90 MB, Hebrew 510 MB, all other languages together 210 MB. Use Wi-Fi.": "כל AI יורד פעם אחת, בשימוש הראשון: כתיבה 730 מ״ב (עברית 1.1 GB, רוסית ושפות רבות אחרות 1.3 GB), תמונות 600 מ״ב, מוזיקה 660 מ״ב, תרגום 630 מ״ב, עומק תלת־ממד 30 מ״ב. קולות: אנגלית 90 מ״ב, עברית 510 מ״ב, כל שאר השפות יחד 210 מ״ב. כדאי להשתמש ב-Wi-Fi.",
  "[time]": "[שעה]",
@@ -366,5 +365,6 @@ export default {
  "[date]": "[תאריך]",
  "[opening hours]": "[שעות הפתיחה]",
  "Starting the AI": "מפעיל את ה-AI",
- "Starting the voice": "מכין את הקול"
+ "Starting the voice": "מכין את הקול",
+ "This AI is small enough to run on your device, so it often gets facts, names and dates wrong. Check them before you use this.": "ה-AI הזה קטן מספיק כדי לפעול על המכשיר שלך, ולכן הוא טועה הרבה בעובדות, בשמות ובתאריכים. בדקו אותם לפני שמשתמשים בזה."
 };

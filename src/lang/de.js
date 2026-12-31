@@ -356,7 +356,6 @@ export default {
  "Writing": "Wird geschrieben",
  "Text length": "Textlänge",
  "Read it through and replace anything in [brackets].": "Lies alles durch und ersetze, was in [Klammern] steht.",
- "This AI is small enough to run on your device, so it makes mistakes. Check facts and numbers.": "Diese KI ist klein genug für dein Gerät und macht deshalb Fehler. Prüfe Fakten und Zahlen.",
  "Writing takes a few minutes in this language.": "In dieser Sprache dauert das Schreiben ein paar Minuten.",
  "Each AI downloads once, the first time you use it: writing 730 MB (Hebrew 1.1 GB, Russian and many others 1.3 GB), pictures 600 MB, music 660 MB, translation 630 MB, 3D depth 30 MB. Voices: English 90 MB, Hebrew 510 MB, all other languages together 210 MB. Use Wi-Fi.": "Jede KI wird einmal geladen, bei der ersten Nutzung: Schreiben 730 MB (Hebräisch 1,1 GB, Russisch und viele andere 1,3 GB), Bilder 600 MB, Musik 660 MB, Übersetzung 630 MB, 3D-Tiefe 30 MB. Stimmen: Englisch 90 MB, Hebräisch 510 MB, alle anderen Sprachen zusammen 210 MB. Nutze WLAN.",
  "[time]": "[Uhrzeit]",
@@ -366,5 +365,6 @@ export default {
  "[date]": "[Datum]",
  "[opening hours]": "[Öffnungszeiten]",
  "Starting the AI": "Die KI wird gestartet",
- "Starting the voice": "Die Stimme wird vorbereitet"
+ "Starting the voice": "Die Stimme wird vorbereitet",
+ "This AI is small enough to run on your device, so it often gets facts, names and dates wrong. Check them before you use this.": "Diese KI ist klein genug für dein Gerät und liegt deshalb bei Fakten, Namen und Daten oft falsch. Prüfe sie, bevor du das verwendest."
 };

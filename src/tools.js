@@ -27,7 +27,7 @@ const WRITE = () => { const w = writer(); return [...ONCE(w.mb), ...(w.slow ? ['
 const described = (list, ctx) => inEnglish(list, ctx, list.map(p => langOf(p) || latinLang(p)));
 const GAPS = ['[time]', '[place]', '[price]', '[name]', '[date]', '[opening hours]'];
 const BRACKETS = 'Read it through and replace anything in [brackets].';
-const CHECK = 'This AI is small enough to run on your device, so it makes mistakes. Check facts and numbers.';
+const CHECK = 'This AI is small enough to run on your device, so it often gets facts, names and dates wrong. Check them before you use this.';
 
 // Worked examples: a small model follows these far better than long instructions.
 const SHOP = ['Bike repair shop in Leeds. A tune-up costs 40, a new tyre costs 25', { title: 'Leeds Bike Repair', intro: 'Quick, honest bike repairs in the heart of Leeds, from a flat tyre to a full tune-up.', button: 'Book a repair', points: [{ name: 'Fast repairs', text: 'Most small jobs are ready the same day, so you are never without your bike for long.' }, { name: 'Clear prices', text: 'You know what you pay before we start.' }, { name: 'People who ride', text: 'We cycle every day and care for your bike like our own.' }], list: [{ name: 'Tune-up', detail: 'Brakes, gears and chain', value: '40' }, { name: 'New tyre', detail: 'Fitted while you wait', value: '25' }], questions: [{ q: 'Do I need to book?', a: 'It helps, but you can also walk in during opening hours.' }, { q: 'When are you open?', a: 'We are open [opening hours].' }] }];

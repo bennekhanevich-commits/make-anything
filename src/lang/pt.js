@@ -356,7 +356,6 @@ export default {
  "Writing": "Escrevendo",
  "Text length": "Tamanho",
  "Read it through and replace anything in [brackets].": "Leia tudo e troque o que estiver entre [colchetes].",
- "This AI is small enough to run on your device, so it makes mistakes. Check facts and numbers.": "Esta IA é pequena para funcionar no seu dispositivo, então comete erros. Confira os fatos e os números.",
  "Writing takes a few minutes in this language.": "Neste idioma, a escrita leva alguns minutos.",
  "Each AI downloads once, the first time you use it: writing 730 MB (Hebrew 1.1 GB, Russian and many others 1.3 GB), pictures 600 MB, music 660 MB, translation 630 MB, 3D depth 30 MB. Voices: English 90 MB, Hebrew 510 MB, all other languages together 210 MB. Use Wi-Fi.": "Cada IA é baixada uma vez, no primeiro uso: escrita 730 MB (hebraico 1,1 GB, russo e muitos outros 1,3 GB), imagens 600 MB, música 660 MB, tradução 630 MB, profundidade 3D 30 MB. Vozes: inglês 90 MB, hebraico 510 MB, todos os outros idiomas juntos 210 MB. Use Wi-Fi.",
  "[time]": "[hora]",
@@ -366,5 +365,6 @@ export default {
  "[date]": "[data]",
  "[opening hours]": "[horário]",
  "Starting the AI": "Iniciando a IA",
- "Starting the voice": "Preparando a voz"
+ "Starting the voice": "Preparando a voz",
+ "This AI is small enough to run on your device, so it often gets facts, names and dates wrong. Check them before you use this.": "Esta IA é pequena para funcionar no seu dispositivo, então erra com frequência fatos, nomes e datas. Confira tudo antes de usar."
 };
