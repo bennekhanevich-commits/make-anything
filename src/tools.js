@@ -2,7 +2,7 @@ import { slug, newSeed, cleanTable, toCsv, speechChunks, wavBytes, parseOutline,
 import { tr, current, langName, phrases, isRtlLang } from './i18n.js';
 import { SPOKEN, voicesOf, engineOf, sizeOf, PITCH, effect, level } from './gen/voices.js';
 import { checkPrompt, Friendly } from './rules.js';
-import { facts, personal } from './facts.js';
+import { facts, personal, invented } from './facts.js';
 import { write, writer, wrote, inEnglish, paint, depthOf, band, speak } from './device.js';
 
 const SHAPES = { wide: [1024, 576], square: [1024, 1024], tall: [576, 1024] }, FRAMES = { wide: [1280, 720], square: [1080, 1080], tall: [720, 1280] };
@@ -35,6 +35,8 @@ async function lookUp(v, p, lang, ctx) {
   const [from] = await phrases(lang, ['Source']);
   return { src, from, use: `\n\nNOTES from the Wikipedia article "${src.title}":\n${src.text}\n\nEND OF NOTES. Take every fact, name, date and number from the notes, keep each date with the event it belongs to, and add no facts of your own.`, note: [['The facts come from the Wikipedia article “{title}”. The AI can still mix things up, so check what matters.', { title: src.title }]] };
 }
+/** Adds a warning that names every number the article does not have. */
+const checked = (note, src, p, made) => { const odd = src ? invented(made, src.text, src.title, p) : []; return odd.length ? [...[note].flat(1), ['These numbers are not in the article, so check them: {list}.', { list: odd.slice(0, 12).join(', ') }]] : note; };
 const BRACKETS = 'Read it through and replace anything in [brackets].';
 const CHECK = 'This AI is small enough to run on your device, so it often gets facts, names and dates wrong. Check them before you use this.';
 
@@ -122,13 +124,13 @@ export const TOOLS = [
       const layOut = async (deck, note) => { ctx.say('Laying out the slides'); const r = await (await import('./gen/slides.js')).buildDeck(deck, v.theme); return { title: deck.title, thumb: r.thumb, view: { kind: 'slides', pages: r.previews }, files: [file('PowerPoint', deck.title, 'pptx', r.pptx), file('PDF', deck.title, 'pdf', r.pdf)], note }; };
       if (isOwn(v)) { const deck = parseOutline(need(v.own, 'Paste your text first.')); if (!deck.slides.length) throw new Friendly('Add at least one slide: leave an empty line, then write a slide title with its points below.'); return layOut(deck); }
       const p = need(v.prompt, 'Say what the presentation is about first.'), n = Number(v.count), lang = wrote(p), { src, from, use, note } = await lookUp(v, p, lang, ctx);
-      const j = await write(`You write clear, specific presentations. Write a title, a one line subtitle and exactly ${n - 1} slides. Each slide has a short title that makes a point, 3 points that are each one full, true sentence of 10 to 20 words with a concrete detail or example, and a "note" of one sentence for the speaker. Do not repeat a point. "picture" describes a photo that fits, in max 12 words, always in English.${use}`, p, ctx, { lang, room: use ? 6144 : 4096, heat: use ? .1 : .3, doing: 'Writing the slides', tokens: 2600, example: DECK, schema: obj({ title: str(70), subtitle: str(90), picture: str(100), slides: list(obj({ title: str(60), points: list(str(170, 25), 3), note: str(180), picture: str(100) }), n - 1) }) });
+      const j = await write(`You write clear, specific presentations. Write a title, a one line subtitle and exactly ${n - 1} slides. Each slide has a short title that makes a point, 3 points that are each one full, true sentence of 10 to 20 words with a concrete detail or example, and a "note" of one sentence for the speaker. Do not repeat a point. "picture" describes a photo that fits, in max 12 words, always in English.${use}`, p, ctx, { lang, room: use ? 6144 : 4096, heat: use ? .2 : .3, doing: 'Writing the slides', tokens: 2600, example: use ? null : DECK, schema: obj({ title: str(70), subtitle: str(90), picture: str(100), slides: list(obj({ title: str(60), points: list(str(170, 25), 3), note: str(180), picture: str(100) }), n - 1) }) });
       const deck = { title: short(j.title || p, 80), subtitle: j.subtitle, slides: j.slides.map(s => ({ title: s.title, note: s.note, points: s.points })) };
       const wants = v.pics === 'none' ? [] : [[deck, j.picture], ...(v.pics === 'all' ? deck.slides.map((s, k) => [s, j.slides[k].picture]) : [])];
       if (wants.length) try { (await paint((await described(wants.map(w => w[1]), ctx)).map(s => styled(s, 'photo')), 'tall', ctx, newSeed())).forEach((c, k) => { wants[k][0].image = c; }); }
       catch (e) { if (ctx.signal.aborted) throw e; ctx.note('The pictures could not be made, so the slides have text only.'); }
-      if (src) deck.slides.push({ title: from, note: '', points: [`Wikipedia: ${src.title}`, src.url, 'CC BY-SA 4.0'] });
-      return layOut(deck, note);
+      const told = checked(note, src, p, [deck.title, deck.subtitle, ...deck.slides.flatMap(s => [s.title, s.note, ...s.points])].join('\n')); if (src) deck.slides.push({ title: from, note: '', points: [`Wikipedia: ${src.title}`, src.url, 'CC BY-SA 4.0'] });
+      return layOut(deck, told);
     } },
   { id: 'music', name: 'Music', title: 'Make music', button: 'Make music', icon: 'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',
     fields: [
@@ -174,11 +176,11 @@ export const TOOLS = [
     async run(v, ctx) {
       const own = isOwn(v), p = own ? '' : need(v.prompt, 'Say what to write first.'), lang = wrote(p), { src, from, use, note } = own ? {} : await lookUp(v, p, lang, ctx); let md;
       if (own) md = need(v.own, 'Paste your text first.');
-      else md = (await write(`You are a careful writer. Write the finished ${v.type} itself, ready to send or read, ${v.len}, in Markdown. If the request is for a letter, begin with a greeting and end with a sign-off. Start with one # title. Plain, specific language. Use ## headings or lists only where they help, and no tables. Do not invent names, sources or personal details: write [name] or [date] where one is missing. Reply with the ${v.type} only.${use && `${use} Do not copy sentences from the notes. Pick the most interesting facts and explain them simply in your own words, in short paragraphs under 2 to 4 ## headings.`}`, p, ctx, { lang, room: use ? 6144 : 4096, heat: .4, tokens: 2400 })).replace(/^```(?:markdown|md)?\s*\n([\s\S]*?)\n```\s*$/, '$1').trim().replace(/([^\n|])[ \t]*\n(?=[^\s#>|*•\-\d])/g, '$1\n\n'); { const gaps = await phrases(lang, GAPS); GAPS.forEach((g, i) => { md = md.replaceAll(g, gaps[i]); }); }
-      if (src) md += `\n\n---\n\n${from}: Wikipedia, ${src.title} (${src.url} ), CC BY-SA 4.0`;
+      else md = (await write(`You are a careful writer. Write the finished ${v.type} itself, ready to send or read, ${v.len}, in Markdown. If the request is for a letter, begin with a greeting and end with a sign-off. Start with one # title. Plain, specific language. Use ## headings or lists only where they help, and no tables. Do not invent names, sources or personal details: write [name] or [date] where one is missing. Reply with the ${v.type} only.${use && `${use} Do not copy sentences from the notes. Pick the most interesting facts and explain them simply in your own words, in short paragraphs under 2 to 4 ## headings.`}`, p, ctx, { lang, room: use ? 6144 : 4096, heat: .2, tokens: 2400 })).replace(/^```(?:markdown|md)?\s*\n([\s\S]*?)\n```\s*$/, '$1').trim().replace(/([^\n|])[ \t]*\n(?=[^\s#>|*•\-\d])/g, '$1\n\n'); { const gaps = await phrases(lang, GAPS); GAPS.forEach((g, i) => { md = md.replaceAll(g, gaps[i]); }); }
+      const told = checked(note, src, p, md); if (src) md += `\n\n---\n\n${from}: Wikipedia, ${src.title} (${src.url} ), CC BY-SA 4.0`;
       ctx.say('Laying out the pages');
       const d = await import('./gen/doc.js'), title = short(d.blocks(md).find(b => b.k === 'h')?.text || p || md, 70), [pdf, word] = await Promise.all([d.docPdf(md), d.docWord(title, md)]);
-      return { title, thumb: pdf.thumb, view: { kind: 'doc', html: d.docHtml(title, md) }, note: own ? '' : note, files: [file('Word', title, 'docx', word), file('PDF', title, 'pdf', pdf.blob), file('Text', title, 'md', new Blob([md], { type: 'text/markdown' }))] };
+      return { title, thumb: pdf.thumb, view: { kind: 'doc', html: d.docHtml(title, md) }, note: own ? '' : told, files: [file('Word', title, 'docx', word), file('PDF', title, 'pdf', pdf.blob), file('Text', title, 'md', new Blob([md], { type: 'text/markdown' }))] };
     } },
   { id: 'sheet', name: 'Table', title: 'Make a spreadsheet', button: 'Make table', icon: 'M4 4h16v16H4zM4 9.5h16M4 15h16M10 4v16',
     fields: [

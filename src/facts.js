@@ -27,13 +27,15 @@ export function fit(title, t) {
   // "Drone (bee)" is one meaning of several, so it needs the whole topic to agree.
   return hit < .6 || (/\(/.test(title) && cover < .85) ? 0 : hit * .5 + cover * .5;
 }
+// A plain " ends the text in the AI's answer and cuts a sentence like ימק"א in half, so it gets the proper signs instead.
+const calm = s => s.replace(/(?<=[א-ת])"(?=[א-ת])/g, '״').replace(/"([^"\n]*)"/g, '“$1”').replace(/"/g, '”');
 /** The most useful sentences of an article: its opening, then dated or numbered sentences and the start of each part, in order. */
 export function pick(text, t, max) {
   const parts = String(text).split(/\n(?==+ )/), out = [], cut = s => s.replace(/\s+/g, ' ').match(/.+?[.!?。؟](?=\s+[^\p{Ll}\d]|$)/gu) || []; let used = 0, id = 0;
   const all = parts.flatMap((s, i) => { const [head, body] = i ? [/^=+ (.*?) =+/.exec(s)?.[1] || '', s.replace(/^.*\n?/, '')] : ['', s]; if (/^(see also|references|notes|external links|further reading|bibliography|ראו גם|לקריאה נוספת|קישורים חיצוניים|הערות שוליים|véase|referencias|enlaces|ver também|referências|ligações|voir aussi|notes et|liens|bibliographie|siehe auch|literatur|weblinks|einzelnachweise|см\. также|примечания|литература|ссылки|انظر أيضا|مراجع|وصلات)/i.test(head)) return [];
     return cut(body).map((x, k) => ({ x: x.trim(), id: id++, part: i, v: (i ? 0 : 6 - k * .5) + (k === 0 ? 2.5 : k === 1 ? 1 : 0) + (/\d{4}|\d+[.,]?\d*\s?%/.test(x) ? 1.5 : 0) + (head && t.some(y => words(head).some(w => same(w, y))) ? 2 : 0) - i * .12 })); }).filter(s => s.x.length > 30 && s.x.length < 420 && !/[{}\\]|displaystyle/.test(s.x));
   for (const s of [...all].sort((a, b) => b.v - a.v)) if (used + s.x.length <= max) { out.push(s); used += s.x.length + 1; }
-  return out.sort((a, b) => a.id - b.id).map(s => s.x).join('\n');
+  return calm(out.sort((a, b) => a.id - b.id).map(s => s.x).join('\n'));
 }
 /** Resolves to { title, url, text } from the Wikipedia in that language, or null when nothing fits. Never stops the work: no connection means no facts. */
 export async function facts(p, lang, signal, { max = 2000, get = (u, o) => fetch(u, o) } = {}) {
@@ -46,4 +48,18 @@ export async function facts(p, lang, signal, { max = 2000, get = (u, o) => fetch
     const [a] = (await ask({ prop: 'extracts', explaintext: '1', pageids: String(best.pageid) })).pages || [], text = pick(a?.extract || '', t, max);
     return text.length > 200 ? { title: a.title, url: `https://${l}.wikipedia.org/?curid=${a.pageid}`, text } : null;
   } catch (e) { signal.throwIfAborted(); console.warn('Wikipedia', e); return null; }
+}
+const numbers = s => String(s).replace(/^\s*\d+[.)]\s/gm, '').replace(/(\d),(?=\d{3})/g, '$1').match(/\d+(?:[.,]\d+)?/g) || [];
+/** Numbers in what the AI wrote that are in none of its sources. Small models invent these, so the person is told. */
+export const invented = (made, ...sources) => { const known = new Set(sources.flatMap(numbers).map(n => n.replace(',', '.'))); return [...new Set(numbers(made))].filter(n => { const x = n.replace(',', '.'); return ![x, x * 1e3, x * 1e6, x / 1e3].some(y => known.has(String(y))); }); };
+const texts = (o, key) => typeof o === 'string' ? (key === 'picture' || key === 'hero' ? [] : [o]) : o && typeof o === 'object' ? Object.entries(o).flatMap(([k, x]) => texts(x, k)) : [];
+const count = (s, r) => (s.match(r) || []).length;
+/** What went wrong in an answer: 'copied' when it repeats the sample it was shown, 'foreign' when it slipped into English, or ''. */
+export function mixedUp(made, sample, request, lang) {
+  const all = texts(made);
+  if (sample && !topic(sample[0]).some(w => w.length > 3 && topic(request).some(x => same(w, x)))) {
+    const runs = new Set(texts(sample[1]).flatMap(s => { const w = words(s); return w.slice(7).map((_, i) => w.slice(i, i + 8).join(' ')); }));
+    if (all.some(s => { const w = words(s); return w.slice(7).some((_, i) => runs.has(w.slice(i, i + 8).join(' '))); })) return 'copied';
+  }
+  return ['he', 'ar', 'fa', 'ru', 'uk', 'bg', 'el', 'hi', 'ja', 'ko', 'zh', 'th'].includes(lang) && all.some(s => s.length > 25 && count(s, /[a-z]/gi) > count(s, /\p{L}/gu) * .6) ? 'foreign' : '';
 }

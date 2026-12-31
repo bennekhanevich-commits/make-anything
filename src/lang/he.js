@@ -376,5 +376,7 @@ export default {
  "The facts come from the Wikipedia article “{title}”. The AI can still mix things up, so check what matters.": "העובדות מהערך „{title}” בוויקיפדיה. ה-AI עדיין עלול להתבלבל, אז בדקו את מה שחשוב.",
  "Source": "מקור",
  "Your photos and everything you make stay on this device. The one exception: slides and documents can look up facts, and then only the topic words go to Wikipedia. Choose “AI only” to turn that off.": "התמונות וכל מה שיוצרים נשארים על המכשיר הזה. יש יוצא מן הכלל אחד: מצגות ומסמכים יכולים לחפש עובדות, ואז רק מילות הנושא נשלחות לוויקיפדיה. כדי לכבות את זה בוחרים „רק AI”.",
- "Reading the article, which can take two minutes": "קורא את הערך, זה יכול לקחת שתי דקות"
+ "Reading the article, which can take two minutes": "קורא את הערך, זה יכול לקחת שתי דקות",
+ "These numbers are not in the article, so check them: {list}.": "המספרים האלה לא מופיעים בערך, אז בדקו אותם: {list}.",
+ "The writing AI got mixed up. Try again, or word it differently.": "ה-AI לכתיבה התבלבל. נסו שוב, או נסחו אחרת."
 };

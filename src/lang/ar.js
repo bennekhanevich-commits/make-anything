@@ -376,5 +376,7 @@ export default {
  "The facts come from the Wikipedia article “{title}”. The AI can still mix things up, so check what matters.": "الحقائق من مقالة ويكيبيديا «{title}». قد يخلط الذكاء الاصطناعي بين الأمور، لذا تحقق من المهم.",
  "Source": "المصدر",
  "Your photos and everything you make stay on this device. The one exception: slides and documents can look up facts, and then only the topic words go to Wikipedia. Choose “AI only” to turn that off.": "تبقى صورك وكل ما تنشئه على هذا الجهاز. الاستثناء الوحيد: يمكن للعروض والمستندات البحث عن الحقائق، وعندها تُرسل كلمات الموضوع فقط إلى ويكيبيديا. اختر «الذكاء الاصطناعي فقط» لإيقاف ذلك.",
- "Reading the article, which can take two minutes": "جارٍ قراءة المقالة، قد يستغرق ذلك دقيقتين"
+ "Reading the article, which can take two minutes": "جارٍ قراءة المقالة، قد يستغرق ذلك دقيقتين",
+ "These numbers are not in the article, so check them: {list}.": "هذه الأرقام غير موجودة في المقالة، لذا تحقق منها: {list}.",
+ "The writing AI got mixed up. Try again, or word it differently.": "اختلط الأمر على الذكاء الاصطناعي للكتابة. حاول مرة أخرى أو غيّر الصياغة."
 };

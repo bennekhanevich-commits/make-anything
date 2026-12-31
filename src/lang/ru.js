@@ -376,5 +376,7 @@ export default {
  "The facts come from the Wikipedia article “{title}”. The AI can still mix things up, so check what matters.": "Факты взяты из статьи Википедии «{title}». ИИ всё ещё может что-то перепутать, поэтому проверьте важное.",
  "Source": "Источник",
  "Your photos and everything you make stay on this device. The one exception: slides and documents can look up facts, and then only the topic words go to Wikipedia. Choose “AI only” to turn that off.": "Ваши фото и всё, что вы создаёте, остаются на этом устройстве. Есть одно исключение: презентации и документы могут искать факты, и тогда в Википедию отправляются только слова темы. Чтобы отключить это, выберите «Только ИИ».",
- "Reading the article, which can take two minutes": "Читаем статью, это может занять две минуты"
+ "Reading the article, which can take two minutes": "Читаем статью, это может занять две минуты",
+ "These numbers are not in the article, so check them: {list}.": "Этих чисел нет в статье, проверьте их: {list}.",
+ "The writing AI got mixed up. Try again, or word it differently.": "ИИ для текста запутался. Попробуйте ещё раз или сформулируйте иначе."
 };

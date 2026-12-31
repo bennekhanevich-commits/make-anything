@@ -376,5 +376,7 @@ export default {
  "The facts come from the Wikipedia article “{title}”. The AI can still mix things up, so check what matters.": "Die Fakten stammen aus dem Wikipedia-Artikel „{title}“. Die KI kann trotzdem etwas verwechseln, prüfe also das Wichtige.",
  "Source": "Quelle",
  "Your photos and everything you make stay on this device. The one exception: slides and documents can look up facts, and then only the topic words go to Wikipedia. Choose “AI only” to turn that off.": "Deine Fotos und alles, was du erstellst, bleiben auf diesem Gerät. Einzige Ausnahme: Präsentationen und Dokumente können Fakten nachschlagen, dann gehen nur die Wörter des Themas an Wikipedia. Mit „Nur KI“ schaltest du das aus.",
- "Reading the article, which can take two minutes": "Der Artikel wird gelesen, das kann zwei Minuten dauern"
+ "Reading the article, which can take two minutes": "Der Artikel wird gelesen, das kann zwei Minuten dauern",
+ "These numbers are not in the article, so check them: {list}.": "Diese Zahlen stehen nicht im Artikel, prüfe sie also: {list}.",
+ "The writing AI got mixed up. Try again, or word it differently.": "Die Schreib-KI ist durcheinandergekommen. Versuche es noch einmal oder formuliere es anders."
 };
